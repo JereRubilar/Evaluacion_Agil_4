@@ -7,7 +7,7 @@ class Usuario(ABC):
         self.nombre = nombre
         self.apellido = apellido
         self.email = email
-        self.telfono = telefono
+        self.telefono = telefono
         self.fecha_registro = fecha_registro
 
 class Paciente(Usuario):
