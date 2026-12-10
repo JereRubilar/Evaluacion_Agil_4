@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block contenido %}
+<div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+        <h2 style="margin:0">{{ 'Mi agenda' if session.rol == 'doctor' else 'Mis citas' }}</h2>
+        {% if session.rol == 'paciente' %}
+        <a class="btn" href="{{ url_for('nueva_cita') }}">+ Agendar cita</a>
+        {% endif %}
+    </div><br>
+
+    {% if citas %}
+    <div class="tablewrap">
+        <table>
+            <tr>
+                <th>Ticket</th>
+                <th>Fecha</th>
+                <th>Hora</th>
+                <th>{{ 'Paciente' if session.rol == 'doctor' else 'Doctor' }}</th>
+                <th>Detalle</th>
+                <th>Estado</th>
+                <th>Pago</th>
+                <th>Acciones</th>
+            </tr>
+            {% for c in citas %}
+            <tr>
+                <td><span class="tag">{{ c.codigo_ticket or ('#' ~ c.id_cita) }}</span></td>
+                <td>{{ c.fecha }}</td>
+                <td>{{ c.hora }}</td>
+                <td>{{ c.paciente if session.rol == 'doctor' else c.doctor ~ ' (' ~ c.especialidad ~ ')' }}</td>
+                <td>
+                    {% if c.motivo %}{{ c.motivo }}{% else %}<span class="mut">—</span>{% endif %}
+                    {% if c.motivo_cancelacion %}
+                    <br><span class="mut">Cancelación: {{ c.motivo_cancelacion }}</span>
+                    {% endif %}
+                </td>
+                <td><span class="tag">{{ c.estado }}</span></td>
+                <td>
+                    <span class="tag">{{ c.pago.estado if c.pago else '-' }}</span>
+                    {% if c.pago and c.pago.estado == 'pagado' and c.pago.metodo %}
+                    <br><span class="mut">{{ c.pago.metodo }}</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if session.rol == 'doctor' %}
+                    {% if c.estado == 'pendiente' %}
+                    <form class="inline" method="post"
+                        action="{{ url_for('accion_cita', id_cita=c.id_cita, accion='confirmar') }}">
+                        <button class="sm" type="submit">Confirmar</button>
+                    </form>
+                    {% endif %}
+                    {% if c.estado == 'confirmada' %}
+                    <form class="inline" method="post"
+                        action="{{ url_for('accion_cita', id_cita=c.id_cita, accion='atender') }}">
+                        <button class="sm" type="submit">Marcar atendida</button>
+                    </form>
+                    {% endif %}
+                    {% elif c.estado != 'cancelada' and c.pago and c.pago.estado == 'pendiente' %}
+                    <form class="inline" method="post"
+                        action="{{ url_for('accion_cita', id_cita=c.id_cita, accion='pagar') }}">
+                        <select class="sm" name="metodo">
+                            <option>Tarjeta</option>
+                            <option>Débito</option>
+                            <option>Efectivo</option>
+                        </select>
+                        <button class="sm" type="submit">Pagar ${{ c.pago.monto }}</button>
+                    </form>
+                    {% endif %}
+
+                    {% if c.estado in ('pendiente', 'confirmada') %}
+                    <form class="inline" method="post"
+                        action="{{ url_for('accion_cita', id_cita=c.id_cita, accion='cancelar') }}">
+                        <input class="sm" name="motivo_cancelacion" placeholder="Motivo" style="width:120px">
+                        <button class="sec sm" type="submit">Cancelar</button>
+                    </form>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+    {% else %}
+    <p class="mut">No hay citas todavía.</p>
+    {% endif %}
+</div>
+{% endblock %}

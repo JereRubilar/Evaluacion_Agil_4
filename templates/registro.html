@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block contenido %}
+<div class="card" style="max-width:580px;margin:auto">
+    <h2>Registro de paciente</h2>
+    <form method="post">
+        <div class="row">
+            <div><label>RUT</label><input name="rut" placeholder="12.345.678-9" required></div>
+            <div><label>Teléfono</label><input name="telefono" placeholder="+56912345678"></div>
+            <div><label>Nombre</label><input name="nombre" required></div>
+            <div><label>Apellido</label><input name="apellido" required></div>
+            <div><label>Correo</label><input type="email" name="email" required></div>
+            <div><label>Fecha de nacimiento</label><input type="date" name="fecha_nacimiento" required></div>
+            <div><label>Dirección</label><input name="direccion"></div>
+            <div>
+                <label>Previsión</label>
+                <select name="prevision">
+                    <option>FONASA</option>
+                    <option>ISAPRE</option>
+                    <option>Otra</option>
+                </select>
+            </div>
+            <div style="grid-column:1 / -1">
+                <label>Contraseña (mín. 6)</label>
+                <input type="password" name="password" required>
+            </div>
+        </div><br>
+        <button type="submit">Registrarme</button>
+        <a href="{{ url_for('auth.login') }}" style="margin-left:10px">Ya tengo cuenta</a>
+    </form>
+</div>
+{% endblock %}

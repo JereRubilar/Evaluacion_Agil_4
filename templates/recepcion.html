@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block contenido %}
+<div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+        <h2 style="margin:0">Recepción · Gestión de citas</h2>
+        <form class="inline" method="post">
+            <input type="hidden" name="accion" value="recordatorios">
+            <button class="sec" type="submit">Enviar recordatorios (mañana)</button>
+        </form>
+    </div>
+
+    <form method="post" style="margin-top:12px">
+        <input type="hidden" name="accion" value="buscar">
+        <div class="row">
+            <div>
+                <label>Buscar paciente por RUT</label>
+                <input name="rut" value="{{ rut }}" placeholder="Ej: 18.234.567-9" required>
+            </div>
+            <div style="display:flex;align-items:flex-end">
+                <button type="submit">Buscar paciente</button>
+            </div>
+        </div>
+    </form>
+
+    {% if paciente %}
+    <hr style="border:0;border-top:1px solid var(--bd);margin:20px 0">
+    <h3>Agendar hora para {{ paciente.nombre }} {{ paciente.apellido }} ({{ paciente.rut or 'Sin RUT' }})</h3>
+    <form method="post">
+        <input type="hidden" name="accion" value="agendar">
+        <input type="hidden" name="rut" value="{{ rut }}">
+        <input type="hidden" name="id_paciente" value="{{ paciente.id }}">
+        <div class="row">
+            <div>
+                <label>Doctor</label>
+                <select name="doctor" required>
+                    {% for d in doctores %}
+                    <option value="{{ d.id }}">Dr(a). {{ d.nombre_completo }} — {{ d.especialidad }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label>Fecha</label>
+                <input type="date" name="fecha" min="{{ hoy }}" required>
+            </div>
+            <div>
+                <label>Hora</label>
+                <select name="hora">
+                    {% for h in horas %}<option>{{ h }}</option>{% endfor %}
+                </select>
+            </div>
+            <div>
+                <label>Motivo</label>
+                <input name="motivo" placeholder="Control, consulta, receta...">
+            </div>
+        </div><br>
+        <button type="submit">Registrar cita</button>
+    </form>
+    {% endif %}
+</div>
+
+<div class="card">
+    <h3 style="margin-top:0">Citas registradas</h3>
+    {% if citas %}
+    <div class="tablewrap">
+        <table>
+            <tr>
+                <th>Ticket</th>
+                <th>Fecha / Hora</th>
+                <th>Paciente</th>
+                <th>Doctor</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+            </tr>
+            {% for c in citas %}
+            <tr>
+                <td><span class="tag">{{ c.codigo_ticket or ('#' ~ c.id_cita) }}</span></td>
+                <td>{{ c.fecha }} {{ c.hora }}</td>
+                <td>{{ c.paciente }}</td>
+                <td>{{ c.doctor }} ({{ c.especialidad }})</td>
+                <td>
+                    <span class="tag">{{ c.estado }}</span>
+                    {% if c.motivo_cancelacion %}
+                    <br><span class="mut">Motivo: {{ c.motivo_cancelacion }}</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if c.estado != 'cancelada' %}
+                    <form class="inline" method="post"
+                        action="{{ url_for('accion_cita', id_cita=c.id_cita, accion='cancelar') }}">
+                        <input class="sm" name="motivo_cancelacion" placeholder="Motivo" style="width:120px" required>
+                        <button class="sec sm" type="submit">Cancelar</button>
+                    </form>
+                    {% endif %}
+                    {% if c.estado in ('pendiente', 'confirmada') %}
+                    <form class="inline" method="post" style="margin-top:4px">
+                        <input type="hidden" name="accion" value="reasignar">
+                        <input type="hidden" name="rut" value="{{ rut }}">
+                        <input type="hidden" name="id_cita" value="{{ c.id_cita }}">
+                        <select class="sm" name="nuevo_doctor">
+                            {% for d in doctores %}<option value="{{ d.id }}">{{ d.nombre_completo }}</option>{% endfor
+                            %}
+                        </select>
+                        <input class="sm" type="date" name="nueva_fecha" min="{{ hoy }}" value="{{ c.fecha }}" required>
+                        <select class="sm" name="nueva_hora">
+                            {% for h in horas %}<option {% if h==c.hora %}selected{% endif %}>{{ h }}</option>{% endfor
+                            %}
+                        </select>
+                        <button class="sec sm" type="submit">Reasignar</button>
+                    </form>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+    {% else %}
+    <p class="mut">No hay citas registradas.</p>
+    {% endif %}
+</div>
+{% endblock %}

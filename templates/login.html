@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block contenido %}
+<div class="card" style="max-width:420px;margin:auto">
+    <h2>Iniciar sesión</h2>
+    <form method="post">
+        <label>Correo o RUT</label>
+        <input type="text" name="email" placeholder="correo@ejemplo.cl o 12.345.678-9" required>
+
+        <label>Contraseña</label>
+        <input type="password" name="password" required><br><br>
+
+        <button type="submit">Entrar</button>
+        <a href="{{ url_for('auth.registro') }}" style="margin-left:10px">Crear cuenta de paciente</a>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block contenido %}
+<div class="card" style="max-width:480px;margin:auto">
+    <h2>Agendar cita</h2>
+    <form method="post">
+        <label>Doctor</label>
+        <select name="doctor" required>
+            {% for d in doctores %}
+            <option value="{{ d.id }}">Dr(a). {{ d.nombre_completo }} — {{ d.especialidad }}</option>
+            {% endfor %}
+        </select>
+
+        <label>Fecha</label>
+        <input type="date" name="fecha" min="{{ hoy }}" required>
+
+        <label>Hora</label>
+        <select name="hora">
+            {% for h in horas %}<option>{{ h }}</option>{% endfor %}
+        </select>
+
+        <label>Motivo de consulta (opcional)</label>
+        <input name="motivo" placeholder="Ej: Control médico, dolor de cabeza...">
+        <br><br>
+
+        <button type="submit">Agendar</button>
+        <a href="{{ url_for('dashboard') }}" style="margin-left:10px">Volver</a>
+    </form>
+</div>
+{% endblock %}

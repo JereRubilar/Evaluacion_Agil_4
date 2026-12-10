@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="es">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>CESFAM · Citas médicas</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/estilos.css') }}">
+</head>
+
+<body>
+    <header>
+        <b>🏥 CESFAM Las Ánimas · Citas médicas</b>
+        <nav>
+            {% if session.usuario_id %}
+            Hola, {{ session.nombre }} ({{ session.rol }}) ·
+            <a href="{{ url_for('dashboard') }}">Inicio</a>
+            {% if session.rol == 'paciente' %} · <a href="{{ url_for('nueva_cita') }}">Agendar cita</a>{% endif %}
+            {% if session.rol == 'recepcionista' %} · <a href="{{ url_for('recepcion') }}">Recepción</a>{% endif %}
+            · <a href="{{ url_for('auth.logout') }}">Salir</a>
+            {% endif %}
+        </nav>
+    </header>
+    <main>
+        {% for cat, msg in get_flashed_messages(with_categories=true) %}
+        <div class="flash {{ cat }}">{{ msg }}</div>
+        {% endfor %}
+        {% block contenido %}{% endblock %}
+    </main>
+</body>
+
+</html>
